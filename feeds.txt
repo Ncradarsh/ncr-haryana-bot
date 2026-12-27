@@ -1,4 +1,3 @@
-# Haryana Local News Feeds (Direct RSS - No Google Redirect)
 https://api.livehindustan.com/feeds/rss/haryana/gurugram/rssfeed.xml
 https://api.livehindustan.com/feeds/rss/haryana/faridabad/rssfeed.xml
 https://www.bhaskar.com/rss-v1--category-1742.xml
