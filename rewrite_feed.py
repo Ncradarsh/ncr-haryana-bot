@@ -136,32 +136,26 @@ def bar(text, color):
 
 def render_news(d, original_url):
     P = "#1EA0C3"
-    out = ['<div style="font-size:17px;line-height:1.6;font-family:sans-serif;max-width:100%;">']
+    out = ['<div style="font-size:17px;line-height:1.7;font-family:Georgia,serif;max-width:100%;">']
     
-    if d.get("summary"):
-        out.append(f'<div style="border:1px solid #ccc;margin-bottom:14px;border-radius:4px;overflow:hidden;">{bar("News Summary (मुख्य बातें)", P)}<p style="padding:10px 14px;margin:0;font-size:16px;">{e(d.get("summary"))}</p></div>')
-
-    if d.get("body_sections"):
-        for sec in d["body_sections"]:
-            if not isinstance(sec, dict): continue
-            heading = sec.get("heading", "Details")
-            content = sec.get("content", [])
-            items = [i for i in content if str(i).strip()]
-            if not items: continue
-            lis = "".join(f'<li style="margin:6px 0">{e(i)}</li>' for i in items)
-            out.append(f'<div style="border:1px solid #ccc;margin-bottom:14px;border-radius:4px;overflow:hidden;">'
-                       f'{bar(heading, "#6610F2")}'
-                       f'<ul style="margin:0;padding:10px 12px 10px 30px;font-size:15px;line-height:1.5;">{lis}</ul></div>')
-
-    # Source Attribution Box
+    # Lead paragraph
+    if d.get("lead_paragraph"):
+        out.append(f'<p style="font-weight:600;font-size:18px;margin-bottom:14px;">{e(d.get("lead_paragraph"))}</p>')
+    
+    # Body paragraphs
+    if d.get("body_paragraphs"):
+        for para in d["body_paragraphs"]:
+            if str(para).strip():
+                out.append(f'<p style="margin-bottom:12px;">{e(para)}</p>')
+    
+    # Source attribution box
     source_name = d.get("source_name", "Local Source")
     out.append(f'<div style="background:#f8f9fa;border-left:4px solid #1EA0C3;padding:10px;margin:14px 0;font-size:14px;">'
                f'<b>Source:</b> {e(source_name)} — <a href="{e(original_url)}" target="_blank" rel="noopener">Read original report</a></div>')
-
-    # Location Tag
+    
     if d.get("location"):
         out.append(f'<p style="font-weight:700;margin-top:10px;">Location: {e(d.get("location"))}</p>')
-
+    
     out.append('</div>')
     return "".join(out)
 
