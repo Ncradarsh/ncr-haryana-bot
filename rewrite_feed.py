@@ -159,6 +159,54 @@ def render_news(d, original_url):
     out.append('</div>')
     return "".join(out)
 
+# ---------------- WordPress Image Generator ----------------
+def generate_news_image(headline, location=""):
+    try:
+        WIDTH, HEIGHT = 1344, 756
+        prompt = "Indian local news breaking news background, clean modern gradient, no text, high quality"
+        bg_url = f"https://image.pollinations.ai/prompt/{urllib.parse.quote(prompt)}?width={WIDTH}&height={HEIGHT}&nologo=true"
+        r = requests.get(bg_url, timeout=30)
+        if r.status_code != 200: return None
+        
+        bg_img = Image.open(io.BytesIO(r.content)).convert("RGBA").resize((WIDTH, HEIGHT))
+        overlay = Image.new('RGBA', bg_img.size, (0, 0, 0, 140))
+        bg_img = Image.alpha_composite(bg_img, overlay)
+        draw = ImageDraw.Draw(bg_img)
+        
+        font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+        title_font = ImageFont.truetype(font_path, 60)
+        
+        # Wrapping
+        words = headline.upper().split()
+        lines, cur = [], ""
+        for w in words:
+            if draw.textbbox((0, 0), cur + " " + w, font=title_font)[2] < WIDTH - 100:
+                cur += " " + w if cur else w
+            else:
+                lines.append(cur); cur = w
+        if cur: lines.append(cur)
+        
+        y = 200
+        for line in lines[:3]:
+            bbox = draw.textbbox((0, 0), line, font=title_font)
+            x = (WIDTH - (bbox[2] - bbox[0])) / 2
+            draw.text((x+3, y+3), line, font=title_font, fill="black")
+            draw.text((x, y), line, font=title_font, fill="#FFD700")
+            y += 75
+        
+        if location:
+            bbox = draw.textbbox((0, 0), location.upper(), font=title_font)
+            x = (WIDTH - (bbox[2] - bbox[0])) / 2
+            draw.text((x, y+40), location.upper(), font=title_font, fill="#4FC3F7")
+        
+        output = io.BytesIO()
+        bg_img.convert("RGB").save(output, format="JPEG", quality=95)
+        output.seek(0)
+        return output.getvalue()
+    except Exception as ex:
+        print("Image gen error:", ex)
+        return None
+
 # ---------------- WordPress Upload ----------------
 def post_draft(title, content, meta_desc="", meta_kw="", original_url="", image_bytes=None):
     data = {"title": title, "content": content, "status": "draft"}
