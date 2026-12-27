@@ -159,6 +159,18 @@ def render_news(d, original_url):
 
 def generate_news_image(headline, location=""):
     try:
+        # --- Hindi Font Download ---
+        font_url = "https://github.com/google/fonts/raw/main/ofl/notosansdevanagari/NotoSansDevanagari%5Bwdth%2Cwght%5D.ttf"
+        font_path = "/tmp/NotoSansDevanagari.ttf"
+        if not os.path.exists(font_path):
+            r = requests.get(font_url, timeout=30)
+            with open(font_path, "wb") as f:
+                f.write(r.content)
+        
+        WIDTH, HEIGHT = 1344, 756
+        # ... baaki aapka purana code ...
+    
+    try:
         WIDTH, HEIGHT = 1344, 756
         prompt = "Indian local news breaking news background, clean modern gradient, no text, high quality"
         bg_url = f"https://image.pollinations.ai/prompt/{urllib.parse.quote(prompt)}?width={WIDTH}&height={HEIGHT}&nologo=true"
@@ -172,7 +184,7 @@ def generate_news_image(headline, location=""):
         
         try:
             font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-            title_font = ImageFont.truetype(font_path, 60)
+            title_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 60)
         except:
             title_font = ImageFont.load_default()
         
