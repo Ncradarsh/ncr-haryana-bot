@@ -137,26 +137,24 @@ def bar(text, color):
     return f'<div style="background:{color};color:#fff;text-align:center;font-weight:700;padding:9px 8px;font-size:18px;">{e(text)}</div>'
 
 def render_news(d, original_url):
-    P = "#1EA0C3"
     out = ['<div style="font-size:17px;line-height:1.7;font-family:Georgia,serif;max-width:100%;">']
     
     # Lead paragraph
-    if d.get("lead_paragraph"):
-        out.append(f'<p style="font-weight:600;font-size:18px;margin-bottom:14px;">{e(d.get("lead_paragraph"))}</p>')
+    lead = d.get("lead_paragraph") or d.get("summary") or ""
+    if lead:
+        out.append(f'<p style="font-weight:600;font-size:18px;margin-bottom:14px;">{e(lead)}</p>')
     
     # Body paragraphs
-    if d.get("body_paragraphs"):
-        for para in d["body_paragraphs"]:
+    body = d.get("body_paragraphs") or []
+    if isinstance(body, list):
+        for para in body:
             if str(para).strip():
                 out.append(f'<p style="margin-bottom:12px;">{e(para)}</p>')
     
-    # Source attribution box
+    # Source box
     source_name = d.get("source_name", "Local Source")
     out.append(f'<div style="background:#f8f9fa;border-left:4px solid #1EA0C3;padding:10px;margin:14px 0;font-size:14px;">'
                f'<b>Source:</b> {e(source_name)} — <a href="{e(original_url)}" target="_blank" rel="noopener">Read original report</a></div>')
-    
-    if d.get("location"):
-        out.append(f'<p style="font-weight:700;margin-top:10px;">Location: {e(d.get("location"))}</p>')
     
     out.append('</div>')
     return "".join(out)
