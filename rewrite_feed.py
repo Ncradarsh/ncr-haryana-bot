@@ -106,9 +106,11 @@ def collect_items():
     print(f"DEBUG: Total feeds loaded: {len(feeds)}")
     for feed in feeds:
         d = feedparser.parse(feed, agent=UA)
+        print(f"DEBUG: Feed {feed} status: {d.bozo}, entries: {len(d.entries)}")
         for e in d.entries:
             if not e.get("link"): continue
             title = e.get("title", "")
+            print(f"DEBUG: Title seen: {title[:80]}")  # Yahan dikhega feed mein kya hai
             if not is_local_news(title): continue
             body = e.content[0].get("value", "") if e.get("content") else e.get("summary", "")
             items.append((title, e.link, body))
