@@ -31,28 +31,30 @@ gemini_client = openai.OpenAI(
     base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
 )
 
-PROMPT = """You are a local news editor for Haryana (Gurugram & Faridabad). 
-Read the source article and write a fresh, original news report in simple Hindi/English mix.
+PROMPT = """You are a news editor writing a local news article for Times of NCR (Haryana/Gurugram/Faridabad).
+Read the source text and write a factual news report in simple Hindi, following the structure of a standard newspaper article.
+
 Return ONLY a JSON object with these keys:
 {
- "summary": "3-4 lines summarizing the news in simple Hindi (what happened, where, when)",
+ "headline": "Short, factual headline (do NOT include 'News Summary' or 'Update' words)",
  "meta_description": "150-160 character summary for Google search snippet",
  "meta_keywords": ["keyword1", "keyword2", "keyword3", "keyword4"],
- "body_sections": [
-   {"heading": "Main Update", "content": ["point1", "point2"]},
-   {"heading": "What Officials Said", "content": ["quote or official statement"]},
-   {"heading": "Impact / What Next", "content": ["impact on public", "next steps"]}
+ "lead_paragraph": "1-2 sentence lead: what happened, who, where, when (in Hindi)",
+ "body_paragraphs": [
+   "Paragraph 2: details of the event",
+   "Paragraph 3: quotes from officials or people if present in source",
+   "Paragraph 4: background or next steps if present"
  ],
- "source_name": "Name of the original news source (e.g., Times of India, Hindustan)",
- "source_url": "Original URL if available",
+ "source_name": "Original source name (e.g., Hindustan, Amar Ujala)",
  "location": "Gurugram | Faridabad | Haryana | NCR"
 }
-Rules:
-- DO NOT COPY the original article. Rewrite completely in your own words.
-- Always attribute the source by name ("Source: ...").
-- Never invent facts, quotes, or numbers.
-- Keep it factual and neutral.
-- If the source is not about Gurugram/Faridabad/Haryana, return empty summary.
+
+**STRICT RULES:**
+1. **Facts ONLY:** Use only facts given in the source text. Do NOT invent any place, road, vehicle, quote, number, or event. If source does not mention "golf course road" or "cavalcade", do not add it.
+2. **No bullet points:** Write in continuous prose (paragraphs), like a real news article.
+3. **No AI flair:** Keep language neutral and journalistic (like LiveHindustan/Amar Ujala).
+4. **Attribution:** Mention the source name naturally or in a separate source box.
+5. If the source is not about Gurugram/Faridabad/Haryana, return empty summary.
 
 Source Text:
 """
