@@ -10,7 +10,7 @@ FEEDS_FILE = os.path.join(BASE, "feeds.txt")
 SEEN_FILE = os.path.join(BASE, "seen.json")
 
 MAX_PER_RUN = int(os.getenv("MAX_PER_RUN", "3"))
-MIN_SOURCE_CHARS = 300
+MIN_SOURCE_CHARS = 100
 CATEGORY_ID = int(os.getenv("CATEGORY_ID", "0") or 0) # Haryana News Category ID
 UA = "Mozilla/5.0 (compatible; HaryanaNewsBot/1.0)"
 
