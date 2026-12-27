@@ -98,14 +98,18 @@ def fetch_page(url, fallback_html=""):
 
 def collect_items():
     items = []
-    for feed in read_lines(FEEDS_FILE):
+    feeds = read_lines(FEEDS_FILE)
+    print(f"DEBUG: Total feeds loaded: {len(feeds)}")
+    for feed in feeds:
         d = feedparser.parse(feed, agent=UA)
+        print(f"DEBUG: Feed {feed} entries: {len(d.entries)}")
         for e in d.entries:
             if not e.get("link"): continue
             title = e.get("title", "")
             if not is_local_news(title): continue
             body = e.content[0].get("value", "") if e.get("content") else e.get("summary", "")
             items.append((title, e.link, body))
+    print(f"DEBUG: Total items collected: {len(items)}")
     return items
 
 def parse_json(out):
