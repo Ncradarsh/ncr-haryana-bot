@@ -166,27 +166,27 @@ def generate_news_image(headline, location=""):
             r = requests.get(font_url, timeout=30)
             with open(font_path, "wb") as f:
                 f.write(r.content)
-        
+
         WIDTH, HEIGHT = 1344, 756
-        # ... baaki aapka purana code ...
-    
-    try:
-        WIDTH, HEIGHT = 1344, 756
+
         prompt = "Indian local news breaking news background, clean modern gradient, no text, high quality"
         bg_url = f"https://image.pollinations.ai/prompt/{urllib.parse.quote(prompt)}?width={WIDTH}&height={HEIGHT}&nologo=true"
         r = requests.get(bg_url, timeout=30)
         if r.status_code != 200: return None
-        
+
         bg_img = Image.open(io.BytesIO(r.content)).convert("RGBA").resize((WIDTH, HEIGHT))
         overlay = Image.new('RGBA', bg_img.size, (0, 0, 0, 140))
         bg_img = Image.alpha_composite(bg_img, overlay)
         draw = ImageDraw.Draw(bg_img)
-        
+
+        # --- Font load: pehle Noto Devanagari try karein, fallback DejaVu ---
         try:
-            font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-            title_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 60)
+            title_font = ImageFont.truetype(font_path, 60)
         except:
-            title_font = ImageFont.load_default()
+            try:
+                title_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 60)
+            except:
+                title_font = ImageFont.load_default()
         
         words = headline.upper().split()
         lines, cur = [], ""
