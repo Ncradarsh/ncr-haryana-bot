@@ -36,14 +36,14 @@ Read the source text and write a factual news report in simple Hindi, following 
 
 Return ONLY a JSON object with these keys:
 {
- "headline": "Short, factual headline in Hindi",
+ "headline": "Short, factual headline in English (e.g., 'Enquiry Ordered into Encounter, Minister Dilip Says')",
  "meta_description": "150-160 character summary for Google search snippet",
  "meta_keywords": ["keyword1", "keyword2", "keyword3", "keyword4"],
  "lead_paragraph": "1-2 sentence lead: what happened, who, where, when (in Hindi)",
  "body_paragraphs": [
-   "Paragraph 2: details of the event",
-   "Paragraph 3: quotes from officials or people if present in source",
-   "Paragraph 4: background or next steps if present"
+   "Paragraph 2: Expand on what the source says about the incident (who said what, official statement, context)",
+   "Paragraph 3: Background or reaction if mentioned in source",
+   "Paragraph 4: What happens next (investigation, next hearing, official action) if mentioned in source"
  ],
  "source_name": "Original source name (e.g., Hindustan, Amar Ujala)",
  "location": "Gurugram | Faridabad | Haryana | NCR"
@@ -54,7 +54,9 @@ STRICT RULES:
 2. No bullet points: Write in continuous prose (paragraphs), like a real news article.
 3. No AI flair: Keep language neutral and journalistic (like LiveHindustan/Amar Ujala).
 4. Attribution: Mention the source name naturally or in a separate source box.
-5. If the source is not about Gurugram/Faridabad/Haryana, return empty summary.
+5. If the source text is short, expand using only the facts present in the source (do not add new facts).
+6. Write at least 3 paragraphs of 2-3 sentences each.
+7. If the source is not about Gurugram/Faridabad/Haryana, return empty summary.
 
 Source Text:
 """
