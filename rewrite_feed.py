@@ -160,11 +160,16 @@ def render_news(d, original_url):
     return "".join(out)
 
 # ---------------- WordPress Upload ----------------
-def post_draft(title, content, meta_desc="", meta_kw="", original_url=""):
+def post_draft(title, content, meta_desc="", meta_kw="", original_url="", image_bytes=None):
     data = {"title": title, "content": content, "status": "draft"}
     if CATEGORY_ID: data["categories"] = [CATEGORY_ID]
     
-    # Meta + NewsArticle Schema ke liye custom fields
+    # Image upload
+    if image_bytes:
+        mid = upload_image(image_bytes)
+        if mid:
+            data["featured_media"] = mid
+    
     data["meta"] = {
         "meta_description": meta_desc,
         "meta_keywords": meta_kw,
