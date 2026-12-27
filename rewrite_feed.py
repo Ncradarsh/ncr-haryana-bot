@@ -1,5 +1,7 @@
 import os, re, json, time, html as H
 import urllib.parse
+import io
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from urllib.parse import urlparse, urljoin, parse_qs
 import feedparser, requests, trafilatura
 from bs4 import BeautifulSoup
@@ -11,15 +13,13 @@ SEEN_FILE = os.path.join(BASE, "seen.json")
 
 MAX_PER_RUN = int(os.getenv("MAX_PER_RUN", "3"))
 MIN_SOURCE_CHARS = 100
-CATEGORY_ID = int(os.getenv("CATEGORY_ID", "0") or 0) # Haryana News Category ID
+CATEGORY_ID = int(os.getenv("CATEGORY_ID", "0") or 0)
 UA = "Mozilla/5.0 (compatible; HaryanaNewsBot/1.0)"
 
-# --- WORDPRESS SETUP (ncradarsh.com) ---
 WP_URL = "https://ncradarsh.com/wp-json/wp/v2/posts"
 WP_MEDIA = "https://ncradarsh.com/wp-json/wp/v2/media"
 WP_AUTH = (os.environ["WP_USER"], os.environ["WP_APP_PASSWORD"])
 
-# --- GEMINI SETUP ---
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
@@ -36,7 +36,7 @@ Read the source text and write a factual news report in simple Hindi, following 
 
 Return ONLY a JSON object with these keys:
 {
- "headline": "Short, factual headline (do NOT include 'News Summary' or 'Update' words)",
+ "headline": "Short, factual headline in Hindi",
  "meta_description": "150-160 character summary for Google search snippet",
  "meta_keywords": ["keyword1", "keyword2", "keyword3", "keyword4"],
  "lead_paragraph": "1-2 sentence lead: what happened, who, where, when (in Hindi)",
@@ -49,17 +49,16 @@ Return ONLY a JSON object with these keys:
  "location": "Gurugram | Faridabad | Haryana | NCR"
 }
 
-**STRICT RULES:**
-1. **Facts ONLY:** Use only facts given in the source text. Do NOT invent any place, road, vehicle, quote, number, or event. If source does not mention "golf course road" or "cavalcade", do not add it.
-2. **No bullet points:** Write in continuous prose (paragraphs), like a real news article.
-3. **No AI flair:** Keep language neutral and journalistic (like LiveHindustan/Amar Ujala).
-4. **Attribution:** Mention the source name naturally or in a separate source box.
+STRICT RULES:
+1. Facts ONLY: Use only facts given in the source text. Do NOT invent any place, road, vehicle, quote, number, or event.
+2. No bullet points: Write in continuous prose (paragraphs), like a real news article.
+3. No AI flair: Keep language neutral and journalistic (like LiveHindustan/Amar Ujala).
+4. Attribution: Mention the source name naturally or in a separate source box.
 5. If the source is not about Gurugram/Faridabad/Haryana, return empty summary.
 
 Source Text:
 """
 
-# ---------------- helpers ----------------
 def read_lines(path):
     if not os.path.exists(path): return []
     with open(path, encoding="utf-8") as f:
@@ -104,7 +103,6 @@ def collect_items():
     print(f"DEBUG: Total feeds loaded: {len(feeds)}")
     for feed in feeds:
         d = feedparser.parse(feed, agent=UA)
-        print(f"DEBUG: Feed {feed} entries: {len(d.entries)}")
         for e in d.entries:
             if not e.get("link"): continue
             title = e.get("title", "")
@@ -130,28 +128,21 @@ def extract_json(text):
         print("Gemini API Error:", e)
         return None
 
-# ---------------- HTML DESIGN ----------------
 def e(x): return H.escape(str(x or ""))
-
-def bar(text, color):
-    return f'<div style="background:{color};color:#fff;text-align:center;font-weight:700;padding:9px 8px;font-size:18px;">{e(text)}</div>'
 
 def render_news(d, original_url):
     out = ['<div style="font-size:17px;line-height:1.7;font-family:Georgia,serif;max-width:100%;">']
     
-    # Lead paragraph
     lead = d.get("lead_paragraph") or d.get("summary") or ""
     if lead:
         out.append(f'<p style="font-weight:600;font-size:18px;margin-bottom:14px;">{e(lead)}</p>')
     
-    # Body paragraphs
     body = d.get("body_paragraphs") or []
     if isinstance(body, list):
         for para in body:
             if str(para).strip():
                 out.append(f'<p style="margin-bottom:12px;">{e(para)}</p>')
     
-    # Source box
     source_name = d.get("source_name", "Local Source")
     out.append(f'<div style="background:#f8f9fa;border-left:4px solid #1EA0C3;padding:10px;margin:14px 0;font-size:14px;">'
                f'<b>Source:</b> {e(source_name)} — <a href="{e(original_url)}" target="_blank" rel="noopener">Read original report</a></div>')
@@ -159,7 +150,6 @@ def render_news(d, original_url):
     out.append('</div>')
     return "".join(out)
 
-# ---------------- WordPress Image Generator ----------------
 def generate_news_image(headline, location=""):
     try:
         WIDTH, HEIGHT = 1344, 756
@@ -173,10 +163,12 @@ def generate_news_image(headline, location=""):
         bg_img = Image.alpha_composite(bg_img, overlay)
         draw = ImageDraw.Draw(bg_img)
         
-        font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-        title_font = ImageFont.truetype(font_path, 60)
+        try:
+            font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+            title_font = ImageFont.truetype(font_path, 60)
+        except:
+            title_font = ImageFont.load_default()
         
-        # Wrapping
         words = headline.upper().split()
         lines, cur = [], ""
         for w in words:
@@ -207,12 +199,23 @@ def generate_news_image(headline, location=""):
         print("Image gen error:", ex)
         return None
 
-# ---------------- WordPress Upload ----------------
+def upload_image(image_data):
+    try:
+        if not isinstance(image_data, bytes): return None
+        m = requests.post(
+            WP_MEDIA, auth=WP_AUTH,
+            headers={"Content-Disposition": 'attachment; filename="news.jpg"', "Content-Type": "image/jpeg"},
+            data=image_data, timeout=30
+        )
+        if m.ok: return m.json()["id"]
+        else: print("WP Media upload failed:", m.text)
+    except Exception as ex: print("Image upload error:", ex)
+    return None
+
 def post_draft(title, content, meta_desc="", meta_kw="", original_url="", image_bytes=None):
     data = {"title": title, "content": content, "status": "draft"}
     if CATEGORY_ID: data["categories"] = [CATEGORY_ID]
     
-    # Image upload
     if image_bytes:
         mid = upload_image(image_bytes)
         if mid:
@@ -227,7 +230,6 @@ def post_draft(title, content, meta_desc="", meta_kw="", original_url="", image_
     r.raise_for_status()
     return r.json()["link"]
 
-# ---------------- Main ----------------
 def main():
     seen = load_seen()
     done = 0
@@ -244,17 +246,24 @@ def main():
             continue
             
         data = extract_json(src)
-        if not isinstance(data, dict) or not data.get("summary"):
+        
+        # FIX: summary ki jagah lead_paragraph ya summary check karein
+        if not isinstance(data, dict) or not (data.get("lead_paragraph") or data.get("summary")):
             print("Skipped invalid/irrelevant news:", title)
             seen.add(link)
             continue
 
+        headline = data.get("headline", title)
         content = render_news(data, link)
         meta_desc = data.get("meta_description", "")
         meta_kw = ", ".join(data.get("meta_keywords", [])) if isinstance(data.get("meta_keywords"), list) else data.get("meta_keywords", "")
         
+        # Image generate
+        location = data.get("location", "Haryana")
+        img_bytes = generate_news_image(headline, location)
+        
         try:
-            result_link = post_draft(title, content, meta_desc, meta_kw, link)
+            result_link = post_draft(headline, content, meta_desc, meta_kw, link, image_bytes=img_bytes)
             print("Draft created:", result_link)
             seen.add(link)
             save_seen(seen)
