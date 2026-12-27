@@ -170,7 +170,7 @@ def generate_news_image(headline, location=""):
 
         WIDTH, HEIGHT = 1344, 756
 
-        prompt = "Indian local news breaking news background, clean modern gradient, no text, high quality"
+        prompt = "Indian breaking news television studio background, dramatic red and blue lighting, abstract news graphics, no text, high quality, professional news channel style"
         bg_url = f"https://image.pollinations.ai/prompt/{urllib.parse.quote(prompt)}?width={WIDTH}&height={HEIGHT}&nologo=true"
         r = requests.get(bg_url, timeout=30)
         if r.status_code != 200: return None
