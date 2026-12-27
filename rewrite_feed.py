@@ -88,7 +88,10 @@ def fetch_page(url, fallback_html=""):
         src = trafilatura.extract(page_html, include_tables=True) or ""
     except Exception as ex: print("Fetch error:", url, ex)
     if len(src) < MIN_SOURCE_CHARS and fallback_html:
-        src = (trafilatura.extract(fallback_html, include_tables=True) or re.sub(r"<[^>]+>", " ", fallback_html))
+        # Fallback: RSS description ya HTML se text nikaalein
+        fallback_text = trafilatura.extract(fallback_html, include_tables=True) or re.sub(r"<[^>]+>", " ", fallback_html)
+        if len(fallback_text) > len(src):
+            src = fallback_text
     return src, page_html
 
 def collect_items():
