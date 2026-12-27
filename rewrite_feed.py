@@ -76,7 +76,10 @@ def save_seen(seen):
 
 def is_local_news(title):
     t = title.lower()
-    keywords = ["gurugram", "gurgaon", "faridabad", "haryana", "ncr", "manesar", "sohna", "ballabgarh"]
+    keywords = [
+        "gurugram", "gurgaon", "faridabad", "haryana", "ncr", "manesar", "sohna", "ballabgarh",
+        "गुरुग्राम", "गुड़गांव", "फरीदाबाद", "हरियाणा", "एनसीआर", "मानेसर", "सोहना"
+    ]
     return any(k in t for k in keywords)
 
 def fetch_page(url, fallback_html=""):
