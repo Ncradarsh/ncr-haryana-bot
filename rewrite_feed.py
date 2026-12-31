@@ -110,10 +110,11 @@ def collect_items():
         print(f"DEBUG: Feed {feed} status: {d.bozo}, entries: {len(d.entries)}")
         for e in d.entries:
             if not e.get("link"): continue
+            if not is_fresh(e, hours=48): continue  # <-- YEH ADD KAREIN
             title = e.get("title", "")
-            print(f"DEBUG: Title seen: {title[:80]}")  # Yahan dikhega feed mein kya hai
-            if not is_local_news(title): continue
+            print(f"DEBUG: Title seen: {title[:80]}")
             body = e.content[0].get("value", "") if e.get("content") else e.get("summary", "")
+            if not is_local_news(title, body): continue
             items.append((title, e.link, body))
     print(f"DEBUG: Total items collected: {len(items)}")
     return items
