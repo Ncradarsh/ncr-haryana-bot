@@ -67,6 +67,14 @@ def read_lines(path):
     with open(path, encoding="utf-8") as f:
         return [l.strip() for l in f if l.strip() and not l.strip().startswith("#")]
 
+def is_fresh(entry, hours=48):
+    pub = entry.get("published_parsed") or entry.get("updated_parsed")
+    if not pub:
+        return True
+    pub_time = time.mktime(pub)
+    now = time.time()
+    return (now - pub_time) <= (hours * 3600)
+    
 def load_seen():
     if os.path.exists(SEEN_FILE):
         try:
