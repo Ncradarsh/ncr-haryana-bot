@@ -86,9 +86,8 @@ def save_seen(seen):
     with open(SEEN_FILE, "w", encoding="utf-8") as f:
         json.dump(sorted(seen), f, ensure_ascii=False, indent=0)
 
-def is_local_news(title):
-    t = title.lower()
-    # Sirf Gurugram aur Faridabad ke specific keywords (Hindi + English)
+def is_local_news(title, body=""):
+    t = (title + " " + body).lower()
     keywords = [
         "gurugram", "gurgaon", "faridabad", "manesar", "sohna", "ballabgarh",
         "गुरुग्राम", "गुड़गांव", "फरीदाबाद", "मानेसर", "सोहना"
